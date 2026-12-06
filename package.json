@@ -1,0 +1,15 @@
+{
+  "name": "smart-document-intake",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Smart Document Intake prototype",
+  "packageManager": "pnpm@12.18.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "infra:up": "docker compose up -d",
+    "infra:down": "docker compose down",
+    "api": "pnpm --filter @sdi/api",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test"
+  }
+}

@@ -1,0 +1,45 @@
+# Dedicated infrastructure for Smart Document Intake only.
+# - Compose project name "sdi" isolates containers, volumes and network names.
+# - Non-default host ports (55432, 56379) avoid clashing with any other Postgres/Redis.
+# - Ports bind to 127.0.0.1 only: nothing is exposed to the local network.
+name: sdi
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: sdi-postgres
+    environment:
+      POSTGRES_USER: sdi
+      POSTGRES_PASSWORD: ${SDI_POSTGRES_PASSWORD:-sdi_local_dev_only}
+      POSTGRES_DB: sdi
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - sdi_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sdi -d sdi"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: sdi-redis
+    # AOF persistence so queued jobs survive a Redis restart (needed in Phase 5).
+    # noeviction: BullMQ requires Redis never to silently evict job keys.
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    ports:
+      - "127.0.0.1:56379:6379"
+    volumes:
+      - sdi_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  sdi_pgdata:
+  sdi_redisdata:

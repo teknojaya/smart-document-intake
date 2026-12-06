@@ -1,0 +1,149 @@
+// Smart Document Intake - data model
+// Phase 1 covers ingestion. Document statuses for later phases are declared now
+// so the state machine is visible from the start.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Per-mailbox polling position. An optimisation only: correctness of
+/// duplicate prevention relies on the unique constraints below, not on this.
+model MailboxCursor {
+  mailbox     String   @id
+  uidValidity BigInt
+  lastUid     Int      @default(0)
+  lastPollAt  DateTime?
+  updatedAt   DateTime @updatedAt
+}
+
+/// Time-limited exclusive lease ("only one poller at a time"), safe across
+/// processes and machines because it is acquired with one atomic UPDATE.
+/// If the holder crashes, the lease simply expires.
+model JobLease {
+  name      String   @id
+  owner     String?
+  expiresAt DateTime @default(now())
+}
+
+/// Content that must never be stored again (e.g. personal data removed by an
+/// operator). Checked by SHA-256 before anything is written to storage.
+model BlockedContent {
+  sha256    String   @id
+  reason    String
+  createdAt DateTime @default(now())
+}
+
+enum EmailStatus {
+  PROCESSED                 // at least one attachment registered (or a duplicate of one)
+  NO_ATTACHMENT             // e.g. "SDI-TEST Normal Email"
+  NO_SUPPORTED_ATTACHMENT   // only inline images / unsupported / oversize files
+  DUPLICATE_MESSAGE         // same Message-ID already processed under another UID
+  TOO_LARGE                 // whole message above the safety limit; body never downloaded
+  FAILED                    // parsing failed; kept so it is not retried forever
+  EXCLUDED                  // removed by an operator; never downloaded again
+}
+
+model EmailMessage {
+  id              String      @id @default(uuid())
+  mailbox         String
+  uidValidity     BigInt
+  uid             Int
+  messageId       String?     // RFC 5322 Message-ID header
+  subject         String
+  fromAddress     String?
+  sentAt          DateTime?
+  internalDate    DateTime?
+  sizeBytes       Int
+  status          EmailStatus
+  statusReason    String?
+  attachmentCount Int         @default(0)
+  createdAt       DateTime    @default(now())
+
+  attachments EmailAttachment[]
+
+  // Layer 1 of duplicate prevention: one row per IMAP message identity.
+  @@unique([mailbox, uidValidity, uid])
+  @@index([messageId])
+}
+
+enum AttachmentOutcome {
+  REGISTERED       // new document created
+  DUPLICATE        // identical bytes (SHA-256) already registered
+  IGNORED_INLINE   // inline / cid-referenced image (logos, signatures)
+  REJECTED_TYPE    // content is not an allowed format (checked by magic bytes)
+  REJECTED_SIZE    // empty or above ATTACHMENT_MAX_BYTES
+  BLOCKED          // SHA-256 is on the BlockedContent list; not stored
+}
+
+/// Every attachment decision is recorded, so "why was this file not processed?"
+/// can always be answered.
+model EmailAttachment {
+  id              String            @id @default(uuid())
+  emailMessageId  String
+  emailMessage    EmailMessage      @relation(fields: [emailMessageId], references: [id], onDelete: Cascade)
+  filename        String
+  declaredMime    String
+  detectedMime    String?
+  disposition     String?
+  sizeBytes       Int
+  sha256          String?
+  outcome         AttachmentOutcome
+  reason          String?
+  documentId      String?
+  document        Document?         @relation(fields: [documentId], references: [id])
+  createdAt       DateTime          @default(now())
+
+  @@index([sha256])
+}
+
+enum DocumentSource {
+  EMAIL
+  UPLOAD
+}
+
+enum DocumentStatus {
+  RECEIVED
+  QUEUED
+  PROCESSING
+  NEEDS_REVIEW
+  APPROVED
+  EXPORTED
+  FAILED
+  UNSUPPORTED
+}
+
+/// A unique file (by content hash), independent of how many emails carried it.
+model Document {
+  id               String         @id @default(uuid())
+  sha256           String         @unique // Layer 3 of duplicate prevention
+  storageKey       String         @unique
+  originalFilename String
+  mimeType         String         // detected from bytes, not trusted from the email
+  sizeBytes        Int
+  source           DocumentSource
+  status           DocumentStatus @default(RECEIVED)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  attachments EmailAttachment[]
+
+  @@index([status])
+}
+
+model AuditEvent {
+  id         String   @id @default(uuid())
+  entityType String
+  entityId   String
+  action     String
+  actor      String
+  details    Json?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}

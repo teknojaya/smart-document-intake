@@ -1,0 +1,23 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Stored documents (may contain real data) and runtime output
+storage/
+benchmarks/results/raw/
+
+# Dependencies / build
+node_modules/
+dist/
+.next/
+apps/api/src/generated/
+coverage/
+*.tsbuildinfo
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
