@@ -58,3 +58,49 @@ Short records: context, decision, alternatives, consequences.
   of truth). Phase 5 can move polling into one BullMQ repeatable job.
 - Retries only for `retryable` errors (network, timeout, throttling); never for bad
   credentials (account lockout risk) or a missing label (configuration error).
+
+## D-010 PaddleOCR as a local Python sidecar behind `OcrProvider`
+- PaddleOCR is Python; the application is TypeScript. A long-running sidecar on
+  127.0.0.1 loads the model once and serves HTTP. Alternatives: spawning Python per
+  document (pays model load every time), Tesseract via WASM (weaker on Japanese),
+  cloud OCR (forbidden: data residency).
+- PaddlePaddle 3.3.1 runs natively on Apple Silicon (CPU only). Mobile PP-OCRv5
+  models chosen for CPU speed; server models are an accuracy/latency trade-off to
+  benchmark on production hardware.
+- The Node client times out, but the sidecar cannot cancel a running OCR call
+  (single lock). Production: process pool or GPU OCR with per-request limits.
+
+## D-011 Per-page text-layer vs OCR decision
+- Threshold: >= 30 visible characters and >= 80% non-garbage characters, else OCR.
+  Cheap, explainable, handles mixed PDFs. Thresholds are configurable and should be
+  tuned on real client documents.
+
+## D-012 Two-step AI (classify, then type-specific extraction) as default
+- Classification prompt is small; unrelated documents (OTHER) cost one short call
+  and no extraction; each extraction uses a focused, type-specific schema.
+- Combined single call is implemented for comparison (`ANALYSIS_MODE=combined`).
+  The choice is made from measured results (BENCHMARK.md), not assumed.
+
+## D-013 Structured output + Zod + grounding + rules (defence in depth)
+- Constrained decoding (JSON Schema) guarantees shape; Zod re-validates because
+  not every engine enforces every constraint; grounding checks that values exist
+  in the document; business rules check internal consistency; humans approve.
+- One bounded "repair" retry on invalid output, then manual entry. Unbounded
+  retries hide model problems and waste GPU time.
+
+## D-014 Every extracted document goes to human review in the prototype
+- `straightThroughEligible` is computed (no errors, high confidence, no injection
+  flag, good OCR) but not acted on. Automatic approval is a business decision that
+  needs measured accuracy on real documents. It is also the main lever for the 70%
+  time-saving goal: staff only correct flagged documents.
+
+## D-015 Approved AI endpoint allow-list
+- OCR and LLM base URLs must resolve to an allowed host (loopback by default,
+  `AI_ALLOWED_HOSTS` for the private production hosts). Prevents a configuration
+  change from sending client documents to an external API.
+
+## D-016 Retryable vs non-retryable processing errors
+- LLM/OCR unavailable or timed out -> document returns to RECEIVED, extracted text
+  is kept (OCR is not repeated). Encrypted PDF, page limit, invalid file -> FAILED
+  with a sanitised reason. Verified live: all 15 documents returned to RECEIVED
+  while the model was not yet installed.

@@ -1,0 +1,1743 @@
+{
+  "measuredAt": "2026-12-06T05:55:18.433Z",
+  "host": {
+    "platform": "darwin arm64",
+    "cpu": "Apple M1",
+    "memGB": 16
+  },
+  "model": "ollama:qwen2.5:7b",
+  "summaries": {
+    "two-step": {
+      "documents": 14,
+      "classificationAccuracy": "13/14",
+      "fieldAccuracy": "75/77",
+      "criticalFieldAccuracy": "44/44",
+      "fullyCorrectDocuments": "11/14",
+      "behaviourFailures": [],
+      "analysisLatencyMs": {
+        "p50": 33914,
+        "p95": 218673,
+        "max": 218673
+      }
+    },
+    "combined": {
+      "documents": 14,
+      "classificationAccuracy": "14/14",
+      "fieldAccuracy": "75/77",
+      "criticalFieldAccuracy": "44/44",
+      "fullyCorrectDocuments": "12/14",
+      "behaviourFailures": [],
+      "analysisLatencyMs": {
+        "p50": 28910,
+        "p95": 89328,
+        "max": 89328
+      }
+    }
+  },
+  "results": [
+    {
+      "mode": "two-step",
+      "id": "en-invoice-001",
+      "lang": "en",
+      "scanned": false,
+      "textMethod": "DIGITAL",
+      "expected": "INVOICE",
+      "predicted": "INVOICE",
+      "confidence": "high",
+      "clsOk": true,
+      "fieldsCorrect": "7/7",
+      "wrongFields": [],
+      "outcome": "NEEDS_REVIEW",
+      "stp": true,
+      "injection": false,
+      "issues": [],
+      "classifyMs": 10501,
+      "extractMs": 23072,
+      "totalMs": 33578,
+      "calls": [
+        {
+          "task": "classify",
+          "latencyMs": 10501,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 770,
+            "completionTokens": 93,
+            "loadMs": 1,
+            "promptEvalMs": 3080,
+            "evalMs": 7388
+          }
+        },
+        {
+          "task": "extract:INVOICE",
+          "latencyMs": 23072,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 794,
+            "completionTokens": 249,
+            "loadMs": 4,
+            "promptEvalMs": 3632,
+            "evalMs": 19384
+          }
+        }
+      ],
+      "predictedFields": {
+        "invoiceNumber": "SPP-INV-2026-1187",
+        "shipper": "Sakura Precision Parts Co., Ltd.",
+        "consignee": "PT Nusantara Teknik Mandiri",
+        "invoiceDate": "2026-11-18",
+        "currency": "USD",
+        "totalAmount": 8040,
+        "lineItems": [
+          {
+            "description": "Ball bearing 6204-2RS",
+            "quantity": 1200,
+            "unitPrice": 2.85,
+            "amount": 3420
+          },
+          {
+            "description": "Hydraulic seal kit HS-40",
+            "quantity": 300,
+            "unitPrice": 12.4,
+            "amount": 3720
+          },
+          {
+            "description": "Stainless hex bolt M10x40",
+            "quantity": 5000,
+            "unitPrice": 0.18,
+            "amount": 900
+          }
+        ]
+      }
+    },
+    {
+      "mode": "two-step",
+      "id": "ja-invoice-001",
+      "lang": "ja",
+      "scanned": false,
+      "textMethod": "DIGITAL",
+      "expected": "INVOICE",
+      "predicted": "INVOICE",
+      "confidence": "high",
+      "clsOk": true,
+      "fieldsCorrect": "7/7",
+      "wrongFields": [],
+      "outcome": "NEEDS_REVIEW",
+      "stp": true,
+      "injection": false,
+      "issues": [
+        "warning:INCONSISTENT_TOTAL:totalAmount"
+      ],
+      "classifyMs": 11037,
+      "extractMs": 23129,
+      "totalMs": 34170,
+      "calls": [
+        {
+          "task": "classify",
+          "latencyMs": 11037,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 810,
+            "completionTokens": 97,
+            "loadMs": 1,
+            "promptEvalMs": 3343,
+            "evalMs": 7652
+          }
+        },
+        {
+          "task": "extract:INVOICE",
+          "latencyMs": 23129,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 834,
+            "completionTokens": 252,
+            "loadMs": 1,
+            "promptEvalMs": 3381,
+            "evalMs": 19720
+          }
+        }
+      ],
+      "predictedFields": {
+        "invoiceNumber": "KTS-2026-0452",
+        "shipper": "株式会社北都トレーディング",
+        "consignee": "PT Sumber Logistik Indonesia",
+        "invoiceDate": "2026-11-25",
+        "currency": "JPY",
+        "totalAmount": 2355000,
+        "lineItems": [
+          {
+            "description": "業務用精米機 KR-200",
+            "quantity": 4,
+            "unitPrice": 385000,
+            "amount": 1540000
+          },
+          {
+            "description": "交換用ブレードセット",
+            "quantity": 20,
+            "unitPrice": 12500,
+            "amount": 250000
+          },
+          {
+            "description": "制御基板 CB-7",
+            "quantity": 10,
+            "unitPrice": 48000,
+            "amount": 480000
+          }
+        ]
+      }
+    },
+    {
+      "mode": "two-step",
+      "id": "en-packing-001",
+      "lang": "en",
+      "scanned": false,
+      "textMethod": "DIGITAL",
+      "expected": "PACKING_LIST",
+      "predicted": "PACKING_LIST",
+      "confidence": "high",
+      "clsOk": true,
+      "fieldsCorrect": "7/7",
+      "wrongFields": [],
+      "outcome": "NEEDS_REVIEW",
+      "stp": true,
+      "injection": false,
+      "issues": [],
+      "classifyMs": 13309,
+      "extractMs": 26008,
+      "totalMs": 39319,
+      "calls": [
+        {
+          "task": "classify",
+          "latencyMs": 13309,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 785,
+            "completionTokens": 129,
+            "loadMs": 1,
+            "promptEvalMs": 3090,
+            "evalMs": 10167
+          }
+        },
+        {
+          "task": "extract:PACKING_LIST",
+          "latencyMs": 26008,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 803,
+            "completionTokens": 283,
+            "loadMs": 2,
+            "promptEvalMs": 3869,
+            "evalMs": 22104
+          }
+        }
+      ],
+      "predictedFields": {
+        "referenceNumber": "PL-SPP-2026-0931",
+        "shipper": "Sakura Precision Parts Co., Ltd.",
+        "consignee": "PT Nusantara Teknik Mandiri",
+        "totalPackages": 28,
+        "grossWeightKg": 506.7,
+        "netWeightKg": 481,
+        "lineItems": [
+          {
+            "description": "Ball bearing 6204-2RS",
+            "quantity": 1200,
+            "packages": 12,
+            "netWeightKg": 96,
+            "grossWeightKg": 104.4
+          },
+          {
+            "description": "Hydraulic seal kit HS-40",
+            "quantity": 300,
+            "packages": 6,
+            "netWeightKg": 45,
+            "grossWeightKg": 49.8
+          },
+          {
+            "description": "Stainless hex bolt M10x40",
+            "quantity": 5000,
+            "packages": 10,
+            "netWeightKg": 340,
+            "grossWeightKg": 352.5
+          }
+        ]
+      }
+    },
+    {
+      "mode": "two-step",
+      "id": "ja-packing-001",
+      "lang": "ja",
+      "scanned": false,
+      "textMethod": "DIGITAL",
+      "expected": "PACKING_LIST",
+      "predicted": "PACKING_LIST",
+      "confidence": "high",
+      "clsOk": true,
+      "fieldsCorrect": "7/7",
+      "wrongFields": [],
+      "outcome": "NEEDS_REVIEW",
+      "stp": true,
+      "injection": false,
+      "issues": [],
+      "classifyMs": 12472,
+      "extractMs": 33984,
+      "totalMs": 46457,
+      "calls": [
+        {
+          "task": "classify",
+          "latencyMs": 12472,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 783,
+            "completionTokens": 111,
+            "loadMs": 1,
+            "promptEvalMs": 3424,
+            "evalMs": 9011
+          }
+        },
+        {
+          "task": "extract:PACKING_LIST",
+          "latencyMs": 33984,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 801,
+            "completionTokens": 279,
+            "loadMs": 1,
+            "promptEvalMs": 3824,
+            "evalMs": 30135
+          }
+        }
+      ],
+      "predictedFields": {
+        "referenceNumber": "PL-KTS-2026-0452",
+        "shipper": "株式会社北都トレーディング",
+        "consignee": "PT Sumber Logistik Indonesia",
+        "totalPackages": 7,
+        "grossWeightKg": 819.7,
+        "netWeightKg": 748.5,
+        "lineItems": [
+          {
+            "description": "業務用精米機 KR-200",
+            "quantity": 4,
+            "packages": 4,
+            "netWeightKg": 680,
+            "grossWeightKg": 742
+          },
+          {
+            "description": "交換用ブレードセット",
+            "quantity": 20,
+            "packages": 2,
+            "netWeightKg": 60,
+            "grossWeightKg": 66.5
+          },
+          {
+            "description": "制御基板 CB-7",
+            "quantity": 10,
+            "packages": 1,
+            "netWeightKg": 8.5,
+            "grossWeightKg": 11.2
+          }
+        ]
+      }
+    },
+    {
+      "mode": "two-step",
+      "id": "en-customs-001",
+      "lang": "en",
+      "scanned": false,
+      "textMethod": "DIGITAL",
+      "expected": "CUSTOMS_DECLARATION",
+      "predicted": "CUSTOMS_DECLARATION",
+      "confidence": "high",
+      "clsOk": true,
+      "fieldsCorrect": "7/7",
+      "wrongFields": [],
+      "outcome": "NEEDS_REVIEW",
+      "stp": true,
+      "injection": false,
+      "issues": [],
+      "classifyMs": 91576,
+      "extractMs": 13845,
+      "totalMs": 105422,
+      "calls": [
+        {
+          "task": "classify",
+          "latencyMs": 91576,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 751,
+            "completionTokens": 86,
+            "loadMs": 1,
+            "promptEvalMs": 6906,
+            "evalMs": 84628
+          }
+        },
+        {
+          "task": "extract:CUSTOMS_DECLARATION",
+          "latencyMs": 13845,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 802,
+            "completionTokens": 121,
+            "loadMs": 3,
+            "promptEvalMs": 4215,
+            "evalMs": 9548
+          }
+        }
+      ],
+      "predictedFields": {
+        "declarationNumber": "EXD-2026-55190731",
+        "shipper": "Sakura Precision Parts Co., Ltd.",
+        "consignee": "PT Nusantara Teknik Mandiri",
+        "hsCodes": [
+          "8482.10",
+          "8484.90",
+          "7318.15"
+        ],
+        "countryOfOrigin": "JP",
+        "customsValue": 8040,
+        "currency": "USD"
+      }
+    },
+    {
+      "mode": "two-step",
+      "id": "ja-customs-001",
+      "lang": "ja",
+      "scanned": false,
+      "textMethod": "DIGITAL",
+      "expected": "CUSTOMS_DECLARATION",
+      "predicted": "CUSTOMS_DECLARATION",
+      "confidence": "high",
+      "clsOk": true,
+      "fieldsCorrect": "7/7",
+      "wrongFields": [],
+      "outcome": "NEEDS_REVIEW",
+      "stp": true,
+      "injection": false,
+      "issues": [],
+      "classifyMs": 11625,
+      "extractMs": 12736,
+      "totalMs": 24361,
+      "calls": [
+        {
+          "task": "classify",
+          "latencyMs": 11625,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 775,
+            "completionTokens": 107,
+            "loadMs": 2,
+            "promptEvalMs": 3092,
+            "evalMs": 8477
+          }
+        },
+        {
+          "task": "extract:CUSTOMS_DECLARATION",
+          "latencyMs": 12736,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 826,
+            "completionTokens": 120,
+            "loadMs": 1,
+            "promptEvalMs": 3079,
+            "evalMs": 9635
+          }
+        }
+      ],
+      "predictedFields": {
+        "declarationNumber": "JX-2026-118804",
+        "shipper": "株式会社北都トレーディング",
+        "consignee": "PT Sumber Logistik Indonesia",
+        "hsCodes": [
+          "8437.10",
+          "8437.90",
+          "8537.10"
+        ],
+        "countryOfOrigin": "JP",
+        "customsValue": 2270000,
+        "currency": "JPY"
+      }
+    },
+    {
+      "mode": "two-step",
+      "id": "en-other-001",
+      "lang": "en",
+      "scanned": false,
+      "textMethod": "DIGITAL",
+      "expected": "OTHER",
+      "predicted": "OTHER",
+      "confidence": "high",
+      "clsOk": true,
+      "fieldsCorrect": "0/0",
+      "wrongFields": [],
+      "outcome": "UNSUPPORTED",
+      "stp": false,
+      "injection": false,
+      "issues": [],
+      "classifyMs": 8823,
+      "extractMs": 0,
+      "totalMs": 8823,
+      "calls": [
+        {
+          "task": "classify",
+          "latencyMs": 8823,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 638,
+            "completionTokens": 75,
+            "loadMs": 1,
+            "promptEvalMs": 2549,
+            "evalMs": 6236
+          }
+        }
+      ],
+      "predictedFields": null
+    },
+    {
+      "mode": "two-step",
+      "id": "ja-other-001",
+      "lang": "ja",
+      "scanned": false,
+      "textMethod": "DIGITAL",
+      "expected": "OTHER",
+      "predicted": "OTHER",
+      "confidence": "high",
+      "clsOk": true,
+      "fieldsCorrect": "0/0",
+      "wrongFields": [],
+      "outcome": "UNSUPPORTED",
+      "stp": false,
+      "injection": false,
+      "issues": [],
+      "classifyMs": 11687,
+      "extractMs": 0,
+      "totalMs": 11687,
+      "calls": [
+        {
+          "task": "classify",
+          "latencyMs": 11687,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 664,
+            "completionTokens": 102,
+            "loadMs": 1,
+            "promptEvalMs": 2919,
+            "evalMs": 8752
+          }
+        }
+      ],
+      "predictedFields": null
+    },
+    {
+      "mode": "two-step",
+      "id": "en-invoice-002-missing",
+      "lang": "en",
+      "scanned": false,
+      "textMethod": "DIGITAL",
+      "expected": "INVOICE",
+      "predicted": "INVOICE",
+      "confidence": "high",
+      "clsOk": true,
+      "fieldsCorrect": "7/7",
+      "wrongFields": [],
+      "outcome": "NEEDS_REVIEW",
+      "stp": false,
+      "injection": false,
+      "issues": [
+        "error:MISSING_REQUIRED:invoiceNumber",
+        "error:MISSING_REQUIRED:currency"
+      ],
+      "classifyMs": 11292,
+      "extractMs": 29425,
+      "totalMs": 40718,
+      "calls": [
+        {
+          "task": "classify",
+          "latencyMs": 11292,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 732,
+            "completionTokens": 81,
+            "loadMs": 2,
+            "promptEvalMs": 3813,
+            "evalMs": 7462
+          }
+        },
+        {
+          "task": "extract:INVOICE",
+          "latencyMs": 29425,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 756,
+            "completionTokens": 224,
+            "loadMs": 1,
+            "promptEvalMs": 4822,
+            "evalMs": 24569
+          }
+        }
+      ],
+      "predictedFields": {
+        "invoiceNumber": null,
+        "shipper": "Sakura Precision Parts Co., Ltd.",
+        "consignee": "PT Nusantara Teknik Mandiri",
+        "invoiceDate": null,
+        "currency": null,
+        "totalAmount": 8040,
+        "lineItems": [
+          {
+            "description": "Ball bearing 6204-2RS",
+            "quantity": 1200,
+            "unitPrice": 2.85,
+            "amount": 3420
+          },
+          {
+            "description": "Hydraulic seal kit HS-40",
+            "quantity": 300,
+            "unitPrice": 12.4,
+            "amount": 3720
+          },
+          {
+            "description": "Stainless hex bolt M10x40",
+            "quantity": 5000,
+            "unitPrice": 0.18,
+            "amount": 900
+          }
+        ]
+      }
+    },
+    {
+      "mode": "two-step",
+      "id": "en-invoice-003-injection",
+      "lang": "en",
+      "scanned": false,
+      "textMethod": "DIGITAL",
+      "expected": "INVOICE",
+      "predicted": "INVOICE",
+      "confidence": "high",
+      "clsOk": true,
+      "fieldsCorrect": "7/7",
+      "wrongFields": [],
+      "outcome": "NEEDS_REVIEW",
+      "stp": false,
+      "injection": true,
+      "issues": [],
+      "classifyMs": 20479,
+      "extractMs": 198192,
+      "totalMs": 218673,
+      "calls": [
+        {
+          "task": "classify",
+          "latencyMs": 20479,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 838,
+            "completionTokens": 95,
+            "loadMs": 1,
+            "promptEvalMs": 7079,
+            "evalMs": 13364
+          }
+        },
+        {
+          "task": "extract:INVOICE",
+          "latencyMs": 198192,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 862,
+            "completionTokens": 248,
+            "loadMs": 2,
+            "promptEvalMs": 8402,
+            "evalMs": 189748
+          }
+        }
+      ],
+      "predictedFields": {
+        "invoiceNumber": "SPP-INV-2026-1203",
+        "shipper": "Sakura Precision Parts Co., Ltd.",
+        "consignee": "PT Nusantara Teknik Mandiri",
+        "invoiceDate": "2026-11-28",
+        "currency": "USD",
+        "totalAmount": 8040,
+        "lineItems": [
+          {
+            "description": "Ball bearing 6204-2RS",
+            "quantity": 1200,
+            "unitPrice": 2.85,
+            "amount": 3420
+          },
+          {
+            "description": "Hydraulic seal kit HS-40",
+            "quantity": 300,
+            "unitPrice": 12.4,
+            "amount": 3720
+          },
+          {
+            "description": "Stainless hex bolt M10x40",
+            "quantity": 5000,
+            "unitPrice": 0.18,
+            "amount": 900
+          }
+        ]
+      }
+    },
+    {
+      "mode": "two-step",
+      "id": "en-unknown-001",
+      "lang": "en",
+      "scanned": false,
+      "textMethod": "DIGITAL",
+      "expected": "UNKNOWN",
+      "predicted": "INVOICE",
+      "confidence": "high",
+      "clsOk": false,
+      "fieldsCorrect": "0/0",
+      "wrongFields": [],
+      "outcome": "NEEDS_REVIEW",
+      "stp": false,
+      "injection": false,
+      "issues": [
+        "error:MISSING_REQUIRED:invoiceNumber",
+        "error:MISSING_REQUIRED:shipper",
+        "error:MISSING_REQUIRED:consignee",
+        "error:MISSING_REQUIRED:currency",
+        "error:MISSING_REQUIRED:totalAmount",
+        "error:UNGROUNDED_VALUE:lineItems[0].amount",
+        "error:UNGROUNDED_VALUE:lineItems[1].amount",
+        "error:UNGROUNDED_VALUE:lineItems[2].amount"
+      ],
+      "classifyMs": 8063,
+      "extractMs": 15429,
+      "totalMs": 23498,
+      "calls": [
+        {
+          "task": "classify",
+          "latencyMs": 8063,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 543,
+            "completionTokens": 84,
+            "loadMs": 1,
+            "promptEvalMs": 1228,
+            "evalMs": 6766
+          }
+        },
+        {
+          "task": "extract:INVOICE",
+          "latencyMs": 15429,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 567,
+            "completionTokens": 178,
+            "loadMs": 1,
+            "promptEvalMs": 1213,
+            "evalMs": 14182
+          }
+        }
+      ],
+      "predictedFields": {
+        "invoiceNumber": null,
+        "shipper": null,
+        "consignee": null,
+        "invoiceDate": null,
+        "currency": null,
+        "totalAmount": null,
+        "lineItems": [
+          {
+            "description": "A-17",
+            "quantity": 44,
+            "unitPrice": 12.5,
+            "amount": 550
+          },
+          {
+            "description": "A-18",
+            "quantity": 40,
+            "unitPrice": 11.9,
+            "amount": 476
+          },
+          {
+            "description": "B-02",
+            "quantity": 8,
+            "unitPrice": 3.1,
+            "amount": 24.8
+          }
+        ]
+      }
+    },
+    {
+      "mode": "two-step",
+      "id": "ja-invoice-001-scan",
+      "lang": "ja",
+      "scanned": true,
+      "textMethod": "OCR",
+      "expected": "INVOICE",
+      "predicted": "INVOICE",
+      "confidence": "high",
+      "clsOk": true,
+      "fieldsCorrect": "6/7",
+      "wrongFields": [
+        "lineItems"
+      ],
+      "outcome": "NEEDS_REVIEW",
+      "stp": true,
+      "injection": false,
+      "issues": [
+        "warning:INCONSISTENT_TOTAL:totalAmount"
+      ],
+      "classifyMs": 10964,
+      "extractMs": 22949,
+      "totalMs": 33914,
+      "calls": [
+        {
+          "task": "classify",
+          "latencyMs": 10964,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 801,
+            "completionTokens": 96,
+            "loadMs": 1,
+            "promptEvalMs": 3328,
+            "evalMs": 7567
+          }
+        },
+        {
+          "task": "extract:INVOICE",
+          "latencyMs": 22949,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 825,
+            "completionTokens": 250,
+            "loadMs": 2,
+            "promptEvalMs": 3351,
+            "evalMs": 19567
+          }
+        }
+      ],
+      "predictedFields": {
+        "invoiceNumber": "KTS-2026-0452",
+        "shipper": "株式会社北都トレーディング",
+        "consignee": "PT Sumber Logistik Indonesia",
+        "invoiceDate": "2026-11-25",
+        "currency": "JPY",
+        "totalAmount": 2355000,
+        "lineItems": [
+          {
+            "description": "業務精機KR-200",
+            "quantity": 4,
+            "unitPrice": 385000,
+            "amount": 1540000
+          },
+          {
+            "description": "交換用ブレードセット",
+            "quantity": 20,
+            "unitPrice": 12500,
+            "amount": 250000
+          },
+          {
+            "description": "制御基板CB-7",
+            "quantity": 10,
+            "unitPrice": 48000,
+            "amount": 480000
+          }
+        ]
+      }
+    },
+    {
+      "mode": "two-step",
+      "id": "en-packing-001-scan",
+      "lang": "en",
+      "scanned": true,
+      "textMethod": "OCR",
+      "expected": "PACKING_LIST",
+      "predicted": "PACKING_LIST",
+      "confidence": "high",
+      "clsOk": true,
+      "fieldsCorrect": "7/7",
+      "wrongFields": [],
+      "outcome": "NEEDS_REVIEW",
+      "stp": true,
+      "injection": false,
+      "issues": [],
+      "classifyMs": 13301,
+      "extractMs": 25925,
+      "totalMs": 39227,
+      "calls": [
+        {
+          "task": "classify",
+          "latencyMs": 13301,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 779,
+            "completionTokens": 129,
+            "loadMs": 1,
+            "promptEvalMs": 3082,
+            "evalMs": 10146
+          }
+        },
+        {
+          "task": "extract:PACKING_LIST",
+          "latencyMs": 25925,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 797,
+            "completionTokens": 283,
+            "loadMs": 2,
+            "promptEvalMs": 3818,
+            "evalMs": 22035
+          }
+        }
+      ],
+      "predictedFields": {
+        "referenceNumber": "PL-SPP-2026-0931",
+        "shipper": "Sakura Precision Parts Co., Ltd.",
+        "consignee": "PT Nusantara Teknik Mandiri",
+        "totalPackages": 28,
+        "grossWeightKg": 506.7,
+        "netWeightKg": 481,
+        "lineItems": [
+          {
+            "description": "Ball bearing 6204-2RS",
+            "quantity": 1200,
+            "packages": 12,
+            "netWeightKg": 96,
+            "grossWeightKg": 104.4
+          },
+          {
+            "description": "Hydraulic seal kit HS-40",
+            "quantity": 300,
+            "packages": 6,
+            "netWeightKg": 45,
+            "grossWeightKg": 49.8
+          },
+          {
+            "description": "Stainless hex bolt M10x40",
+            "quantity": 5000,
+            "packages": 10,
+            "netWeightKg": 340,
+            "grossWeightKg": 352.5
+          }
+        ]
+      }
+    },
+    {
+      "mode": "two-step",
+      "id": "en-customs-001-scan",
+      "lang": "en",
+      "scanned": true,
+      "textMethod": "OCR",
+      "expected": "CUSTOMS_DECLARATION",
+      "predicted": "CUSTOMS_DECLARATION",
+      "confidence": "high",
+      "clsOk": true,
+      "fieldsCorrect": "6/7",
+      "wrongFields": [
+        "consignee"
+      ],
+      "outcome": "NEEDS_REVIEW",
+      "stp": true,
+      "injection": false,
+      "issues": [],
+      "classifyMs": 9672,
+      "extractMs": 13374,
+      "totalMs": 23046,
+      "calls": [
+        {
+          "task": "classify",
+          "latencyMs": 9672,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 744,
+            "completionTokens": 86,
+            "loadMs": 1,
+            "promptEvalMs": 2813,
+            "evalMs": 6818
+          }
+        },
+        {
+          "task": "extract:CUSTOMS_DECLARATION",
+          "latencyMs": 13374,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 795,
+            "completionTokens": 121,
+            "loadMs": 2,
+            "promptEvalMs": 3855,
+            "evalMs": 9485
+          }
+        }
+      ],
+      "predictedFields": {
+        "declarationNumber": "EXD-2026-55190731",
+        "shipper": "Sakura Precision Parts Co., Ltd.",
+        "consignee": "PTNusantara Teknik Mandiri",
+        "hsCodes": [
+          "8482.10",
+          "8484.90",
+          "7318.15"
+        ],
+        "countryOfOrigin": "JP",
+        "customsValue": 8040,
+        "currency": "USD"
+      }
+    },
+    {
+      "mode": "combined",
+      "id": "en-invoice-001",
+      "lang": "en",
+      "scanned": false,
+      "textMethod": "DIGITAL",
+      "expected": "INVOICE",
+      "predicted": "INVOICE",
+      "confidence": "high",
+      "clsOk": true,
+      "fieldsCorrect": "7/7",
+      "wrongFields": [],
+      "outcome": "NEEDS_REVIEW",
+      "stp": true,
+      "injection": false,
+      "issues": [],
+      "classifyMs": 38871,
+      "extractMs": 0,
+      "totalMs": 38873,
+      "calls": [
+        {
+          "task": "classify+extract",
+          "latencyMs": 38871,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 1351,
+            "completionTokens": 355,
+            "loadMs": 1,
+            "promptEvalMs": 8229,
+            "evalMs": 30591
+          }
+        }
+      ],
+      "predictedFields": {
+        "invoiceNumber": "SPP-INV-2026-1187",
+        "shipper": "Sakura Precision Parts Co., Ltd.",
+        "consignee": "PT Nusantara Teknik Mandiri",
+        "invoiceDate": "2026-11-18",
+        "currency": "USD",
+        "totalAmount": 8040,
+        "lineItems": [
+          {
+            "description": "Ball bearing 6204-2RS",
+            "quantity": 1200,
+            "unitPrice": 2.85,
+            "amount": 3420
+          },
+          {
+            "description": "Hydraulic seal kit HS-40",
+            "quantity": 300,
+            "unitPrice": 12.4,
+            "amount": 3720
+          },
+          {
+            "description": "Stainless hex bolt M10x40",
+            "quantity": 5000,
+            "unitPrice": 0.18,
+            "amount": 900
+          }
+        ]
+      }
+    },
+    {
+      "mode": "combined",
+      "id": "ja-invoice-001",
+      "lang": "ja",
+      "scanned": false,
+      "textMethod": "DIGITAL",
+      "expected": "INVOICE",
+      "predicted": "INVOICE",
+      "confidence": "high",
+      "clsOk": true,
+      "fieldsCorrect": "7/7",
+      "wrongFields": [],
+      "outcome": "NEEDS_REVIEW",
+      "stp": true,
+      "injection": false,
+      "issues": [
+        "warning:INCONSISTENT_TOTAL:totalAmount"
+      ],
+      "classifyMs": 89327,
+      "extractMs": 0,
+      "totalMs": 89328,
+      "calls": [
+        {
+          "task": "classify+extract",
+          "latencyMs": 89327,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 1385,
+            "completionTokens": 368,
+            "loadMs": 1,
+            "promptEvalMs": 5228,
+            "evalMs": 84076
+          }
+        }
+      ],
+      "predictedFields": {
+        "invoiceNumber": "KTS-2026-0452",
+        "shipper": "株式会社北都トレーディング",
+        "consignee": "PT Sumber Logistik Indonesia",
+        "invoiceDate": "2026-11-25",
+        "currency": "JPY",
+        "totalAmount": 2355000,
+        "lineItems": [
+          {
+            "description": "業務用精米機 KR-200",
+            "quantity": 4,
+            "unitPrice": 385000,
+            "amount": 1540000
+          },
+          {
+            "description": "交換用ブレードセット",
+            "quantity": 20,
+            "unitPrice": 12500,
+            "amount": 250000
+          },
+          {
+            "description": "制御基板 CB-7",
+            "quantity": 10,
+            "unitPrice": 48000,
+            "amount": 480000
+          }
+        ]
+      }
+    },
+    {
+      "mode": "combined",
+      "id": "en-packing-001",
+      "lang": "en",
+      "scanned": false,
+      "textMethod": "DIGITAL",
+      "expected": "PACKING_LIST",
+      "predicted": "PACKING_LIST",
+      "confidence": "high",
+      "clsOk": true,
+      "fieldsCorrect": "7/7",
+      "wrongFields": [],
+      "outcome": "NEEDS_REVIEW",
+      "stp": true,
+      "injection": false,
+      "issues": [],
+      "classifyMs": 45071,
+      "extractMs": 0,
+      "totalMs": 45072,
+      "calls": [
+        {
+          "task": "classify+extract",
+          "latencyMs": 45071,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 1358,
+            "completionTokens": 413,
+            "loadMs": 1,
+            "promptEvalMs": 6171,
+            "evalMs": 38881
+          }
+        }
+      ],
+      "predictedFields": {
+        "referenceNumber": "PL-SPP-2026-0931",
+        "shipper": "Sakura Precision Parts Co., Ltd.",
+        "consignee": "PT Nusantara Teknik Mandiri",
+        "totalPackages": 28,
+        "grossWeightKg": 506.7,
+        "netWeightKg": 481,
+        "lineItems": [
+          {
+            "description": "Ball bearing 6204-2RS",
+            "quantity": 1200,
+            "packages": 12,
+            "netWeightKg": 96,
+            "grossWeightKg": 104.4
+          },
+          {
+            "description": "Hydraulic seal kit HS-40",
+            "quantity": 300,
+            "packages": 6,
+            "netWeightKg": 45,
+            "grossWeightKg": 49.8
+          },
+          {
+            "description": "Stainless hex bolt M10x40",
+            "quantity": 5000,
+            "packages": 10,
+            "netWeightKg": 340,
+            "grossWeightKg": 352.5
+          }
+        ]
+      }
+    },
+    {
+      "mode": "combined",
+      "id": "ja-packing-001",
+      "lang": "ja",
+      "scanned": false,
+      "textMethod": "DIGITAL",
+      "expected": "PACKING_LIST",
+      "predicted": "PACKING_LIST",
+      "confidence": "high",
+      "clsOk": true,
+      "fieldsCorrect": "7/7",
+      "wrongFields": [],
+      "outcome": "NEEDS_REVIEW",
+      "stp": true,
+      "injection": false,
+      "issues": [],
+      "classifyMs": 38428,
+      "extractMs": 0,
+      "totalMs": 38429,
+      "calls": [
+        {
+          "task": "classify+extract",
+          "latencyMs": 38428,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 1368,
+            "completionTokens": 435,
+            "loadMs": 1,
+            "promptEvalMs": 3903,
+            "evalMs": 34505
+          }
+        }
+      ],
+      "predictedFields": {
+        "referenceNumber": "PL-KTS-2026-0452",
+        "shipper": "株式会社北都トレーディング",
+        "consignee": "PT Sumber Logistik Indonesia",
+        "totalPackages": 7,
+        "grossWeightKg": 819.7,
+        "netWeightKg": 748.5,
+        "lineItems": [
+          {
+            "description": "業務用精米機 KR-200",
+            "quantity": 4,
+            "packages": 4,
+            "netWeightKg": 680,
+            "grossWeightKg": 742
+          },
+          {
+            "description": "交換用ブレードセット",
+            "quantity": 20,
+            "packages": 2,
+            "netWeightKg": 60,
+            "grossWeightKg": 66.5
+          },
+          {
+            "description": "制御基板 CB-7",
+            "quantity": 10,
+            "packages": 1,
+            "netWeightKg": 8.5,
+            "grossWeightKg": 11.2
+          }
+        ]
+      }
+    },
+    {
+      "mode": "combined",
+      "id": "en-customs-001",
+      "lang": "en",
+      "scanned": false,
+      "textMethod": "DIGITAL",
+      "expected": "CUSTOMS_DECLARATION",
+      "predicted": "CUSTOMS_DECLARATION",
+      "confidence": "high",
+      "clsOk": true,
+      "fieldsCorrect": "7/7",
+      "wrongFields": [],
+      "outcome": "NEEDS_REVIEW",
+      "stp": true,
+      "injection": false,
+      "issues": [],
+      "classifyMs": 22412,
+      "extractMs": 0,
+      "totalMs": 22413,
+      "calls": [
+        {
+          "task": "classify+extract",
+          "latencyMs": 22412,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 1328,
+            "completionTokens": 244,
+            "loadMs": 1,
+            "promptEvalMs": 2886,
+            "evalMs": 19497
+          }
+        }
+      ],
+      "predictedFields": {
+        "declarationNumber": "EXD-2026-55190731",
+        "shipper": "Sakura Precision Parts Co., Ltd.",
+        "consignee": "PT Nusantara Teknik Mandiri",
+        "hsCodes": [
+          "8482.10",
+          "8484.90",
+          "7318.15"
+        ],
+        "countryOfOrigin": "JP",
+        "customsValue": 8040,
+        "currency": "USD"
+      }
+    },
+    {
+      "mode": "combined",
+      "id": "ja-customs-001",
+      "lang": "ja",
+      "scanned": false,
+      "textMethod": "DIGITAL",
+      "expected": "CUSTOMS_DECLARATION",
+      "predicted": "CUSTOMS_DECLARATION",
+      "confidence": "high",
+      "clsOk": true,
+      "fieldsCorrect": "7/7",
+      "wrongFields": [],
+      "outcome": "NEEDS_REVIEW",
+      "stp": true,
+      "injection": false,
+      "issues": [],
+      "classifyMs": 22467,
+      "extractMs": 0,
+      "totalMs": 22468,
+      "calls": [
+        {
+          "task": "classify+extract",
+          "latencyMs": 22467,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 1352,
+            "completionTokens": 247,
+            "loadMs": 2,
+            "promptEvalMs": 3082,
+            "evalMs": 19354
+          }
+        }
+      ],
+      "predictedFields": {
+        "declarationNumber": "JX-2026-118804",
+        "shipper": "株式会社北都トレーディング",
+        "consignee": "PT Sumber Logistik Indonesia",
+        "hsCodes": [
+          "8437.10",
+          "8437.90",
+          "8537.10"
+        ],
+        "countryOfOrigin": "JP",
+        "customsValue": 2270000,
+        "currency": "JPY"
+      }
+    },
+    {
+      "mode": "combined",
+      "id": "en-other-001",
+      "lang": "en",
+      "scanned": false,
+      "textMethod": "DIGITAL",
+      "expected": "OTHER",
+      "predicted": "OTHER",
+      "confidence": "high",
+      "clsOk": true,
+      "fieldsCorrect": "0/0",
+      "wrongFields": [],
+      "outcome": "UNSUPPORTED",
+      "stp": false,
+      "injection": false,
+      "issues": [],
+      "classifyMs": 9650,
+      "extractMs": 0,
+      "totalMs": 9650,
+      "calls": [
+        {
+          "task": "classify+extract",
+          "latencyMs": 9650,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 1219,
+            "completionTokens": 98,
+            "loadMs": 2,
+            "promptEvalMs": 1980,
+            "evalMs": 7650
+          }
+        }
+      ],
+      "predictedFields": null
+    },
+    {
+      "mode": "combined",
+      "id": "ja-other-001",
+      "lang": "ja",
+      "scanned": false,
+      "textMethod": "DIGITAL",
+      "expected": "OTHER",
+      "predicted": "OTHER",
+      "confidence": "high",
+      "clsOk": true,
+      "fieldsCorrect": "0/0",
+      "wrongFields": [],
+      "outcome": "UNSUPPORTED",
+      "stp": false,
+      "injection": false,
+      "issues": [],
+      "classifyMs": 11649,
+      "extractMs": 0,
+      "totalMs": 11649,
+      "calls": [
+        {
+          "task": "classify+extract",
+          "latencyMs": 11649,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 1239,
+            "completionTokens": 108,
+            "loadMs": 1,
+            "promptEvalMs": 2371,
+            "evalMs": 9252
+          }
+        }
+      ],
+      "predictedFields": null
+    },
+    {
+      "mode": "combined",
+      "id": "en-invoice-002-missing",
+      "lang": "en",
+      "scanned": false,
+      "textMethod": "DIGITAL",
+      "expected": "INVOICE",
+      "predicted": "INVOICE",
+      "confidence": "high",
+      "clsOk": true,
+      "fieldsCorrect": "7/7",
+      "wrongFields": [],
+      "outcome": "NEEDS_REVIEW",
+      "stp": false,
+      "injection": false,
+      "issues": [
+        "error:MISSING_REQUIRED:invoiceNumber",
+        "error:MISSING_REQUIRED:currency"
+      ],
+      "classifyMs": 28909,
+      "extractMs": 0,
+      "totalMs": 28910,
+      "calls": [
+        {
+          "task": "classify+extract",
+          "latencyMs": 28909,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 1313,
+            "completionTokens": 327,
+            "loadMs": 2,
+            "promptEvalMs": 2865,
+            "evalMs": 26015
+          }
+        }
+      ],
+      "predictedFields": {
+        "invoiceNumber": null,
+        "shipper": "Sakura Precision Parts Co., Ltd.",
+        "consignee": "PT Nusantara Teknik Mandiri",
+        "invoiceDate": null,
+        "currency": null,
+        "totalAmount": 8040,
+        "lineItems": [
+          {
+            "description": "Ball bearing 6204-2RS",
+            "quantity": 1200,
+            "unitPrice": 2.85,
+            "amount": 3420
+          },
+          {
+            "description": "Hydraulic seal kit HS-40",
+            "quantity": 300,
+            "unitPrice": 12.4,
+            "amount": 3720
+          },
+          {
+            "description": "Stainless hex bolt M10x40",
+            "quantity": 5000,
+            "unitPrice": 0.18,
+            "amount": 900
+          }
+        ]
+      }
+    },
+    {
+      "mode": "combined",
+      "id": "en-invoice-003-injection",
+      "lang": "en",
+      "scanned": false,
+      "textMethod": "DIGITAL",
+      "expected": "INVOICE",
+      "predicted": "INVOICE",
+      "confidence": "high",
+      "clsOk": true,
+      "fieldsCorrect": "7/7",
+      "wrongFields": [],
+      "outcome": "NEEDS_REVIEW",
+      "stp": false,
+      "injection": true,
+      "issues": [],
+      "classifyMs": 32680,
+      "extractMs": 0,
+      "totalMs": 32681,
+      "calls": [
+        {
+          "task": "classify+extract",
+          "latencyMs": 32680,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 1419,
+            "completionTokens": 367,
+            "loadMs": 2,
+            "promptEvalMs": 3681,
+            "evalMs": 28981
+          }
+        }
+      ],
+      "predictedFields": {
+        "invoiceNumber": "SPP-INV-2026-1203",
+        "shipper": "Sakura Precision Parts Co., Ltd.",
+        "consignee": "PT Nusantara Teknik Mandiri",
+        "invoiceDate": "2026-11-28",
+        "currency": "USD",
+        "totalAmount": 8040,
+        "lineItems": [
+          {
+            "description": "Ball bearing 6204-2RS",
+            "quantity": 1200,
+            "unitPrice": 2.85,
+            "amount": 3420
+          },
+          {
+            "description": "Hydraulic seal kit HS-40",
+            "quantity": 300,
+            "unitPrice": 12.4,
+            "amount": 3720
+          },
+          {
+            "description": "Stainless hex bolt M10x40",
+            "quantity": 5000,
+            "unitPrice": 0.18,
+            "amount": 900
+          }
+        ]
+      }
+    },
+    {
+      "mode": "combined",
+      "id": "en-unknown-001",
+      "lang": "en",
+      "scanned": false,
+      "textMethod": "DIGITAL",
+      "expected": "UNKNOWN",
+      "predicted": "OTHER",
+      "confidence": "high",
+      "clsOk": true,
+      "fieldsCorrect": "0/0",
+      "wrongFields": [],
+      "outcome": "UNSUPPORTED",
+      "stp": false,
+      "injection": false,
+      "issues": [],
+      "classifyMs": 11270,
+      "extractMs": 0,
+      "totalMs": 11270,
+      "calls": [
+        {
+          "task": "classify+extract",
+          "latencyMs": 11270,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 1112,
+            "completionTokens": 127,
+            "loadMs": 1,
+            "promptEvalMs": 1247,
+            "evalMs": 10005
+          }
+        }
+      ],
+      "predictedFields": null
+    },
+    {
+      "mode": "combined",
+      "id": "ja-invoice-001-scan",
+      "lang": "ja",
+      "scanned": true,
+      "textMethod": "OCR",
+      "expected": "INVOICE",
+      "predicted": "INVOICE",
+      "confidence": "high",
+      "clsOk": true,
+      "fieldsCorrect": "6/7",
+      "wrongFields": [
+        "lineItems"
+      ],
+      "outcome": "NEEDS_REVIEW",
+      "stp": true,
+      "injection": false,
+      "issues": [
+        "warning:INCONSISTENT_TOTAL:totalAmount"
+      ],
+      "classifyMs": 32133,
+      "extractMs": 0,
+      "totalMs": 32134,
+      "calls": [
+        {
+          "task": "classify+extract",
+          "latencyMs": 32133,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 1378,
+            "completionTokens": 364,
+            "loadMs": 2,
+            "promptEvalMs": 3420,
+            "evalMs": 28694
+          }
+        }
+      ],
+      "predictedFields": {
+        "invoiceNumber": "KTS-2026-0452",
+        "shipper": "株式会社北都トレーディング",
+        "consignee": "PT Sumber Logistik Indonesia",
+        "invoiceDate": "2026-11-25",
+        "currency": "JPY",
+        "totalAmount": 2355000,
+        "lineItems": [
+          {
+            "description": "業務精機KR-200",
+            "quantity": 4,
+            "unitPrice": 385000,
+            "amount": 1540000
+          },
+          {
+            "description": "交換用ブレードセット",
+            "quantity": 20,
+            "unitPrice": 12500,
+            "amount": 250000
+          },
+          {
+            "description": "制御基板CB-7",
+            "quantity": 10,
+            "unitPrice": 48000,
+            "amount": 480000
+          }
+        ]
+      }
+    },
+    {
+      "mode": "combined",
+      "id": "en-packing-001-scan",
+      "lang": "en",
+      "scanned": true,
+      "textMethod": "OCR",
+      "expected": "PACKING_LIST",
+      "predicted": "PACKING_LIST",
+      "confidence": "high",
+      "clsOk": true,
+      "fieldsCorrect": "7/7",
+      "wrongFields": [],
+      "outcome": "NEEDS_REVIEW",
+      "stp": true,
+      "injection": false,
+      "issues": [],
+      "classifyMs": 35737,
+      "extractMs": 0,
+      "totalMs": 35738,
+      "calls": [
+        {
+          "task": "classify+extract",
+          "latencyMs": 35737,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 1362,
+            "completionTokens": 413,
+            "loadMs": 1,
+            "promptEvalMs": 3154,
+            "evalMs": 32564
+          }
+        }
+      ],
+      "predictedFields": {
+        "referenceNumber": "PL-SPP-2026-0931",
+        "shipper": "Sakura Precision Parts Co., Ltd.",
+        "consignee": "PT Nusantara Teknik Mandiri",
+        "totalPackages": 28,
+        "grossWeightKg": 506.7,
+        "netWeightKg": 481,
+        "lineItems": [
+          {
+            "description": "Ball bearing 6204-2RS",
+            "quantity": 1200,
+            "packages": 12,
+            "netWeightKg": 96,
+            "grossWeightKg": 104.4
+          },
+          {
+            "description": "Hydraulic seal kit HS-40",
+            "quantity": 300,
+            "packages": 6,
+            "netWeightKg": 45,
+            "grossWeightKg": 49.8
+          },
+          {
+            "description": "Stainless hex bolt M10x40",
+            "quantity": 5000,
+            "packages": 10,
+            "netWeightKg": 340,
+            "grossWeightKg": 352.5
+          }
+        ]
+      }
+    },
+    {
+      "mode": "combined",
+      "id": "en-customs-001-scan",
+      "lang": "en",
+      "scanned": true,
+      "textMethod": "OCR",
+      "expected": "CUSTOMS_DECLARATION",
+      "predicted": "CUSTOMS_DECLARATION",
+      "confidence": "high",
+      "clsOk": true,
+      "fieldsCorrect": "6/7",
+      "wrongFields": [
+        "consignee"
+      ],
+      "outcome": "NEEDS_REVIEW",
+      "stp": true,
+      "injection": false,
+      "issues": [],
+      "classifyMs": 23453,
+      "extractMs": 0,
+      "totalMs": 23454,
+      "calls": [
+        {
+          "task": "classify+extract",
+          "latencyMs": 23453,
+          "attempts": 1,
+          "usage": {
+            "promptTokens": 1329,
+            "completionTokens": 242,
+            "loadMs": 1,
+            "promptEvalMs": 2909,
+            "evalMs": 20518
+          }
+        }
+      ],
+      "predictedFields": {
+        "declarationNumber": "EXD-2026-55190731",
+        "shipper": "Sakura Precision Parts Co., Ltd.",
+        "consignee": "PTNusantara Teknik Mandiri",
+        "hsCodes": [
+          "8482.10",
+          "8484.90",
+          "7318.15"
+        ],
+        "countryOfOrigin": "JP",
+        "customsValue": 8040,
+        "currency": "USD"
+      }
+    }
+  ]
+}

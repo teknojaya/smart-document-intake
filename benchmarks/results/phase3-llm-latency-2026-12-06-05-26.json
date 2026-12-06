@@ -1,0 +1,137 @@
+{
+  "measuredAt": "2026-12-06T05:26:50.635Z",
+  "host": {
+    "platform": "darwin arm64",
+    "cpu": "Apple M1",
+    "memGB": 16
+  },
+  "model": "qwen2.5:7b",
+  "ollamaPs": {
+    "models": [
+      {
+        "name": "qwen2.5:7b",
+        "model": "qwen2.5:7b",
+        "size": 4994472344,
+        "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "qwen2",
+          "families": [
+            "qwen2"
+          ],
+          "parameter_size": "7.6B",
+          "quantization_level": "Q4_K_M"
+        },
+        "expires_at": "2026-12-06T12:56:50.62102+07:00",
+        "size_vram": 4994472344,
+        "context_length": 8192,
+        "runner": "llamacpp"
+      }
+    ]
+  },
+  "summary": {
+    "coldLatencyMs": 15013,
+    "coldLoadMs": 1316,
+    "warmLatencyMs": {
+      "n": 6,
+      "p50": 10589,
+      "p95": 11620
+    },
+    "warmDecodeTokPerSec": 12.7,
+    "warmPrefillTokPerSec": 242
+  },
+  "rows": [
+    {
+      "run": "cold",
+      "doc": "en-invoice-001",
+      "type": "INVOICE",
+      "latencyMs": 15013,
+      "loadMs": 1316,
+      "prefillMs": 6317,
+      "decodeMs": 7354,
+      "promptTokens": 772,
+      "outputTokens": 93,
+      "decodeTokPerSec": 12.6,
+      "prefillTokPerSec": 122
+    },
+    {
+      "run": "warm1",
+      "doc": "en-invoice-001",
+      "type": "INVOICE",
+      "latencyMs": 10424,
+      "loadMs": 1,
+      "prefillMs": 3064,
+      "decodeMs": 7333,
+      "promptTokens": 776,
+      "outputTokens": 93,
+      "decodeTokPerSec": 12.7,
+      "prefillTokPerSec": 253
+    },
+    {
+      "run": "warm1",
+      "doc": "ja-invoice-001",
+      "type": "INVOICE",
+      "latencyMs": 11025,
+      "loadMs": 2,
+      "prefillMs": 3345,
+      "decodeMs": 7649,
+      "promptTokens": 808,
+      "outputTokens": 97,
+      "decodeTokPerSec": 12.7,
+      "prefillTokPerSec": 242
+    },
+    {
+      "run": "warm2",
+      "doc": "en-invoice-001",
+      "type": "INVOICE",
+      "latencyMs": 10589,
+      "loadMs": 2,
+      "prefillMs": 3037,
+      "decodeMs": 7525,
+      "promptTokens": 768,
+      "outputTokens": 95,
+      "decodeTokPerSec": 12.6,
+      "prefillTokPerSec": 253
+    },
+    {
+      "run": "warm2",
+      "doc": "ja-invoice-001",
+      "type": "INVOICE",
+      "latencyMs": 11606,
+      "loadMs": 1,
+      "prefillMs": 3349,
+      "decodeMs": 8231,
+      "promptTokens": 808,
+      "outputTokens": 105,
+      "decodeTokPerSec": 12.8,
+      "prefillTokPerSec": 241
+    },
+    {
+      "run": "warm3",
+      "doc": "en-invoice-001",
+      "type": "INVOICE",
+      "latencyMs": 10581,
+      "loadMs": 1,
+      "prefillMs": 3049,
+      "decodeMs": 7505,
+      "promptTokens": 768,
+      "outputTokens": 95,
+      "decodeTokPerSec": 12.7,
+      "prefillTokPerSec": 252
+    },
+    {
+      "run": "warm3",
+      "doc": "ja-invoice-001",
+      "type": "INVOICE",
+      "latencyMs": 11620,
+      "loadMs": 2,
+      "prefillMs": 3345,
+      "decodeMs": 8218,
+      "promptTokens": 810,
+      "outputTokens": 105,
+      "decodeTokPerSec": 12.8,
+      "prefillTokPerSec": 242
+    }
+  ]
+}

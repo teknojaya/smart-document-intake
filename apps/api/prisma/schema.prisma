@@ -127,12 +127,77 @@ model Document {
   sizeBytes        Int
   source           DocumentSource
   status           DocumentStatus @default(RECEIVED)
+  documentType     DocumentType?
+  /// Sanitised reason of the last failure (no document content, no secrets).
+  lastError        String?
+  processingStartedAt DateTime?
+  processedAt      DateTime?
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
 
   attachments EmailAttachment[]
+  text        DocumentText?
+  extractions Extraction[]
 
   @@index([status])
+}
+
+enum DocumentType {
+  INVOICE
+  PACKING_LIST
+  CUSTOMS_DECLARATION
+  OTHER
+  UNKNOWN
+}
+
+/// Phase 4 output. One row per analysis run (re-runs keep history); the latest
+/// row is the current result. Stores what was decided AND why.
+model Extraction {
+  id                      String       @id @default(uuid())
+  documentId              String
+  document                Document     @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  mode                    String       // two-step | combined
+  promptVersion           String
+  model                   String
+  documentType            DocumentType
+  classification          Json?
+  fields                  Json?        // validated structured data (null for OTHER/UNKNOWN)
+  issues                  Json         // validation issues (rules + grounding)
+  reviewReasons           Json
+  injectionSuspected      Boolean
+  straightThroughEligible Boolean
+  outcome                 String       // NEEDS_REVIEW | UNSUPPORTED
+  classifyMs              Int
+  extractMs               Int
+  analysisMs              Int
+  calls                   Json         // per AI call: latency, attempts, tokens, load time
+  createdAt               DateTime     @default(now())
+
+  @@index([documentId, createdAt])
+}
+
+enum TextMethod {
+  DIGITAL   // embedded text layer on every page
+  OCR       // every page OCR'd (scans, images)
+  MIXED     // some pages each way
+}
+
+/// Phase 2 output: the text the AI will read, with how it was obtained.
+model DocumentText {
+  id            String     @id @default(uuid())
+  documentId    String     @unique
+  document      Document   @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  method        TextMethod
+  pageCount     Int
+  charCount     Int
+  text          String
+  pages         Json       // per page: method, chars, reason, OCR confidence, engine ms
+  parseMs       Int        // pdf.js text-layer time
+  ocrMs         Int        // OCR wall-clock time
+  ocrEngine     String?
+  ocrConfidence Float?
+  warnings      Json
+  createdAt     DateTime   @default(now())
 }
 
 model AuditEvent {

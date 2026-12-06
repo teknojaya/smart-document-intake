@@ -4,9 +4,9 @@
 |-------|-------|--------|
 | 0 | Environment inspection, project skeleton, infra config | Done |
 | 1 | Real Gmail IMAP ingestion | Approved and committed (2026-12-06) |
-| 2 | PDF parsing + OCR | Not started |
-| 3 | Self-hosted LLM (Ollama, qwen2.5:7b) | Not started |
-| 4 | Classification + extraction | Not started |
+| 2 | PDF parsing + OCR | Done and tested (2026-12-06), not committed |
+| 3 | Self-hosted LLM (Ollama, qwen2.5:7b) | Done and tested (2026-12-06), not committed |
+| 4 | Classification + extraction | Done and tested (2026-12-06), not committed |
 | 5 | Redis + BullMQ | Not started |
 | 6 | Review portal | Not started |
 | 7 | Mock internal-system integration | Not started |
@@ -18,7 +18,8 @@
 - macOS 26.7.1, Apple Silicon (arm64), 16 GB RAM, ~239 GB free disk.
 - Node 24.22.2, pnpm 12.18.0, Docker 29.9.2 / Compose 5.6.1, Git 2.54.
 - Docker daemon was **not running** at inspection time.
-- Ollama: not installed (needed in Phase 3).
+- Ollama 0.40.21 installed via Homebrew; runs as a project process on 127.0.0.1:11534 (not a system service).
+- uv 0.13.13 (Homebrew) for the OCR Python 3.12 venv; aria2 for a resumable model download.
 - Python: system 3.9.6, Homebrew 3.15. PaddleOCR (Phase 2) will likely need a
   separate, older Python (3.10-3.12) in an isolated venv or container.
 - A native PostgreSQL 18 is installed but not listening; this project does not
@@ -69,3 +70,41 @@
 - Polling, not push. Latency is up to IMAP_POLL_INTERVAL_SECONDS (30 s), acceptable
   against a 5-minute target.
 - No antivirus scanning or PDF sanitisation of attachments yet (Phase 8 discussion).
+
+## Phases 2-4 (2026-12-06)
+
+| Test | Result |
+|---|---|
+| Unit + integration tests | **72/72** pass (`pnpm test` = typecheck + vitest) |
+| PaddleOCR 3.8 / PaddlePaddle 3.3.1 on Apple Silicon | Native arm64, CPU only, works |
+| Digital PDFs: text layer, EN + JA | p50 5 ms; Japanese via CMaps, quality 1.0 |
+| Scans (JA PDF, EN PNG, EN PDF) | OCR 7.4-8.0 s/page; CER 3.1% JA, 0.2% EN |
+| Encrypted PDF, page limit, invalid PDF, parse timeout | Rejected (tests); timeout bug found and fixed |
+| Ollama raw HTTP inference + JSON-schema output (EN, JA) | Works; 12.7 tok/s decode |
+| Cold vs warm | 15.0 s cold, 10.6 s warm p50 (classification) |
+| AI unavailable (model missing), live | 15/15 documents back to RECEIVED, text kept, audited |
+| Malformed AI output, timeout, unavailable, repair retry | Unit tests (mocked HTTP) |
+| Pipeline on 15 documents (14 synthetic + real Gmail invoice) | 15/15 processed; statuses as designed |
+| Concurrent processing of one document | Exactly one worker processes it (PostgreSQL test) |
+| Evaluation two-step / combined | critical fields 44/44 both; fully correct 11/14 vs 12/14 |
+| Prompt injection document | Model ignored it; detector flagged; not straight-through |
+| Missing fields | null returned (no guessed currency); MISSING_REQUIRED reported |
+| Unrelated EN/JA notices | OTHER -> UNSUPPORTED, no extraction call |
+| Gmail after Phases 2-4 | Per-message state identical to baseline; all unread |
+
+## Known limitations (Phases 2-4)
+- OCR errors pass grounding (grounding compares with OCR text). Scanned documents
+  need human review of names/descriptions.
+- Random prompt nonce makes runs non-repeatable; borderline documents (continuation
+  pages) flip between INVOICE / OTHER / UNKNOWN. A confidently-wrong OTHER becomes
+  UNSUPPORTED and could hide a real page. Proposed: deterministic nonce (HMAC of the
+  text with a server secret) and continuation-page signals routed to review.
+- Intermittent stalls (one OCR call >180 s, three LLM calls 89-198 s) under memory
+  pressure on a 16 GB laptop; cause not proven. Timeouts turn them into retries.
+- OCR sidecar cannot cancel a running request; one request at a time (lock).
+- Evaluation set is 14 synthetic documents: behaviour evidence, not accuracy proof.
+- `straightThroughEligible` is computed but never acted on (all go to review).
+- Processing is a CLI loop; BullMQ workers and stale-PROCESSING recovery are Phase 5.
+- vLLM provider is unit-tested with a mocked server only.
+- The real Gmail invoice contains business details (company, address, phone); it is
+  stored locally only (git-ignored storage, local DB).

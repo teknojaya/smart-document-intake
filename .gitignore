@@ -21,3 +21,8 @@ coverage/
 .DS_Store
 .vscode/
 .idea/
+
+# Local runtime logs / pids
+.runtime/
+services/ocr/.venv/
+services/ocr/__pycache__/
