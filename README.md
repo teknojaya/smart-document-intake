@@ -7,6 +7,38 @@ staff, then sent to the client's internal system.
 > Prototype only. Gmail and Ollama are local stand-ins. Gmail is **not** evidence
 > of Indonesian data-residency compliance.
 
+## Screenshots
+
+All documents shown are synthetic.
+
+**Prompt injection is flagged and ignored.** The invoice's remarks tell the AI to set the
+total to 0 and change the consignee. The extracted values still match the invoice, and the
+reviewer gets a warning.
+
+![Review page for an invoice containing a prompt injection, with a warning above the extracted fields](docs/screenshots/review-injection.png)
+
+**Missing values stay empty.** The model returns nothing rather than guessing, and approval
+is blocked until a person fills in the required fields.
+
+![Review page with approval blocked because the invoice number and currency are missing](docs/screenshots/review-missing-fields.png)
+
+**Japanese documents.** Fields are extracted in the original language, and business rules
+point out that the total includes charges beyond the line items.
+
+![Review page for a Japanese invoice with a warning on the total amount](docs/screenshots/review-japanese.png)
+
+<details>
+<summary>Document list and dashboard</summary>
+
+Captured on a 16 GB laptop under heavy memory pressure, so the times are slower than those
+in [BENCHMARK.md](BENCHMARK.md). Gmail was not connected; the files were uploaded locally.
+
+![Document list with type, status, timings and validation results](docs/screenshots/documents.png)
+
+![Dashboard with document counts, service health and recent activity](docs/screenshots/dashboard.png)
+
+</details>
+
 ## Layout
 
 ```
