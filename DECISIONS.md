@@ -104,3 +104,41 @@ Short records: context, decision, alternatives, consequences.
   is kept (OCR is not repeated). Encrypted PDF, page limit, invalid file -> FAILED
   with a sanitised reason. Verified live: all 15 documents returned to RECEIVED
   while the model was not yet installed.
+
+## D-017 PostgreSQL is the source of truth; BullMQ only delivers work (Phase 5)
+- Status QUEUED is written before the job is added; one job per document
+  (`jobId = doc-<id>`); a recovery sweep re-queues RECEIVED rows, QUEUED rows
+  without a job and stale PROCESSING rows. Alternative considered: transactional
+  outbox table + relay. The sweep gives the same guarantee for this scale with less
+  code; an outbox would be preferred if several services consumed the events.
+- Delivery is at-least-once. Exactly-once is not claimed; the atomic claim and
+  stored intermediate results make re-delivery harmless.
+- Supersedes D-016's "returns to RECEIVED": retryable failures now return to QUEUED
+  and are retried by BullMQ (4 attempts, exponential backoff from 15 s); the final
+  attempt ends in FAILED.
+
+## D-018 Short renewable poll lease (Phase 5)
+- The Gmail poll lease is 60 s and renewed every 20 s while the poll runs. A long
+  TTL (worst-case poll duration) blocked polling for 20 min after a worker was
+  stopped mid-poll (found in testing).
+
+## D-019 Bad Gmail credentials pause polling (Phase 5)
+- Retrying a wrong App Password every 30 s risks locking the personal account.
+  ImapAuthError / non-existent label set a pause flag; a person resumes polling in
+  the portal. Transient errors are only recorded; the next scheduled poll retries.
+
+## D-020 Model confidence is uncalibrated (Phase 5)
+- The model's "high/medium/low" can only send a document TO review. OTHER becomes
+  UNSUPPORTED only when deterministic logistics signals are absent; UNSUPPORTED
+  documents stay visible and can be reclassified or rejected by a person.
+- Prompt delimiter nonce = HMAC(server key, text): unforgeable and repeatable.
+
+## D-021 Portal: Next.js pages + Express API, polling refresh, single local account (Phase 6)
+- The API stays in the modular monolith (same modules as the worker); Next.js is
+  only the UI and proxies `/api/*`, so cookies are same-origin. Alternative: Next.js
+  route handlers calling the modules directly (fewer processes, but mixes the UI
+  build with the processing code and its native dependencies).
+- Refresh by polling (3-5 s); SSE later if many reviewers.
+- One reviewer account from `.env` with a signed session cookie; production uses
+  SSO + RBAC. Reviewer edits are re-validated with the same rules as AI output and
+  audited as field-level diffs.

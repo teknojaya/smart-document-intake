@@ -4,7 +4,9 @@ import type { AppConfig } from "../../config/env";
 import { requireImapCredentials } from "../../config/env";
 import type { PrismaClient } from "../../generated/prisma/client";
 import type { AttachmentOutcome, EmailStatus } from "../../generated/prisma/enums";
-import { backoffMs, releaseLease, tryAcquireLease } from "../../lib/lease";
+import { backoffMs, withRenewedLease } from "../../lib/lease";
+
+const POLL_LEASE_TTL_MS = 60_000;
 import { logger } from "../../lib/logger";
 import { maskEmail, sanitizeError, sanitizeText } from "../../lib/sanitize";
 import type { DocumentStorage } from "../storage/storage";
@@ -75,10 +77,9 @@ export class IngestionService {
     this.running = true;
     const leaseName = `imap-poll:${this.cfg.imap.mailbox}`;
     try {
-      // TTL longer than the IMAP session deadline, so a live poll never loses its lease.
-      const owner = await tryAcquireLease(this.prisma, leaseName, this.cfg.imap.sessionTimeoutMs * (this.cfg.imap.retryAttempts + 1));
-      if (!owner) return skipped();
-      try {
+      // Short lease (60 s) renewed while the poll runs: a crashed poller blocks
+      // other pollers for at most ~1 minute (Phase 5 recovery finding).
+      const result = await withRenewedLease(this.prisma, leaseName, POLL_LEASE_TTL_MS, async () => {
         for (let attempt = 1; ; attempt++) {
           try {
             const summary = await this.pollSession(opts, started);
@@ -90,9 +91,8 @@ export class IngestionService {
             await new Promise((r) => setTimeout(r, wait));
           }
         }
-      } finally {
-        await releaseLease(this.prisma, leaseName, owner);
-      }
+      });
+      return result ?? skipped();
     } finally {
       this.running = false;
     }

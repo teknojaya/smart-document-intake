@@ -4,11 +4,11 @@
 |-------|-------|--------|
 | 0 | Environment inspection, project skeleton, infra config | Done |
 | 1 | Real Gmail IMAP ingestion | Approved and committed (2026-12-06) |
-| 2 | PDF parsing + OCR | Done and tested (2026-12-06), not committed |
-| 3 | Self-hosted LLM (Ollama, qwen2.5:7b) | Done and tested (2026-12-06), not committed |
-| 4 | Classification + extraction | Done and tested (2026-12-06), not committed |
-| 5 | Redis + BullMQ | Not started |
-| 6 | Review portal | Not started |
+| 2 | PDF parsing + OCR | Committed (2026-12-06, `7766888`) |
+| 3 | Self-hosted LLM (Ollama, qwen2.5:7b) | Committed (2026-12-06, `7766888`) |
+| 4 | Classification + extraction | Committed (2026-12-06, `7766888`) |
+| 5 | Redis + BullMQ (automatic polling, workers, retries, recovery) | Done and tested (2026-12-06), not committed |
+| 6 | Review portal (Next.js + Express API) | Done and browser-tested (2026-12-06), not committed; Gmail acceptance test by the user pending |
 | 7 | Mock internal-system integration | Not started |
 | 8 | Security + testing | Not started |
 | 9 | Benchmarking | Not started |
@@ -104,7 +104,69 @@
 - OCR sidecar cannot cancel a running request; one request at a time (lock).
 - Evaluation set is 14 synthetic documents: behaviour evidence, not accuracy proof.
 - `straightThroughEligible` is computed but never acted on (all go to review).
-- Processing is a CLI loop; BullMQ workers and stale-PROCESSING recovery are Phase 5.
+- ~~Processing is a CLI loop~~ -> Phase 5 BullMQ workers.
+- ~~Random prompt nonce~~ -> Phase 5: HMAC nonce (prompt v3) + logistics signals; the
+  Phase 4 evaluation was NOT re-run with prompt v3.
 - vLLM provider is unit-tested with a mocked server only.
 - The real Gmail invoice contains business details (company, address, phone); it is
   stored locally only (git-ignored storage, local DB).
+
+## Phase 5-6 preparation (2026-12-06)
+- Real Gmail invoice (UID 1, real business details) excluded from demos with
+  `exclude-email.ts --uid 1` (dry run first): file + records deleted, SHA-256
+  blocklisted, audit redacted. Gmail untouched.
+- The 14 synthetic UPLOAD test documents purged (`purge:test-docs`), so the same
+  synthetic files sent through Gmail are processed as new documents, not DUPLICATE.
+- Policy changes: delimiter nonce = HMAC(server key, text) (repeatable prompts);
+  OTHER becomes UNSUPPORTED only with no logistics signal (continuation page,
+  invoice/packing/customs/trade terms, EN/JA/ID) - model confidence is uncalibrated
+  and can only route TO review; retryable failures go to QUEUED (not RECEIVED).
+
+## Phase 5 results: queue and workers (2026-12-06, real services)
+
+| Test | Result |
+|---|---|
+| Unit + integration tests (PostgreSQL + Redis) | **91/91** pass (`pnpm api test`) |
+| Automatic Gmail poll every 30 s (BullMQ job scheduler) | 50 runs recorded in `PollRun` (~5-7 s each, read-only): 38 ok, 10 skipped (the stale-lease bug below), 1 interrupted by a deliberate stop, 0 Gmail errors |
+| No overlapping polls | concurrency-1 poll queue + PostgreSQL lease; overlap attempts recorded as `POLL_ALREADY_RUNNING` |
+| Stored-but-not-queued documents (RECEIVED) | Enqueued by the post-poll sweep within <= 30 s (integration test + live) |
+| QUEUED row whose job was lost | Re-queued by recovery (integration test) |
+| Enqueue twice / concurrently | One BullMQ job per document (jobId = document id) |
+| 4 synthetic documents end to end, concurrency 1 | All processed automatically, no manual command: digital invoice 44.6 s, missing-fields invoice 30.0 s, unrelated notice 7.9 s (classification only), Japanese scan (OCR) 42.3 s; queue waits 0-83 s (sequential) |
+| Worker killed with SIGKILL during PROCESSING, then restarted | BullMQ stalled-job re-delivery; pipeline re-claimed it; text reused (no 2nd TEXT_EXTRACTED); attempts=2; exactly 1 extraction; done 97 s after restart |
+| Retryable failure on final attempt | FAILED with "Gave up after retries" (integration test) |
+| Mac went to sleep during a test (on battery) | All processes froze 5.5 min; on wake BullMQ locks had expired ("Missing lock"); the document still completed exactly once. `start.sh` now holds `caffeinate -i` |
+| Worker stopped during a poll | Old 20-min poll lease blocked polling after restart -> **bug found**; fixed with a 60 s lease renewed every 20 s (regression tests) and interrupted PollRun rows closed at startup |
+| Gmail after ~30 min of automatic polling | Per-message flags, labels, MODSEQ identical to the Phase 1 baseline; all 3 unread |
+
+## Phase 6 results: review portal (2026-12-06, real Chrome via Playwright, real backend)
+31/31 browser checks passed (script kept outside the repo, results below):
+
+| Area | Checks |
+|---|---|
+| Auth | unauthenticated page -> /login; API and document file -> 401 without session; wrong password rejected; cookie HttpOnly + SameSite=Strict; POST without `X-SDI-Request` -> 403 |
+| Dashboard | totals / needs review / unsupported equal the PostgreSQL counts; Gmail "connected" + last successful poll; Gmail address masked |
+| Live refresh | a document registered while the list was open appeared without reload, then changed QUEUED -> NEEDS_REVIEW on screen |
+| Detail | PDF preview (served only to the session, `application/pdf`); queue wait, parsing, OCR, AI and total times shown |
+| Review | valid invoice approved (DB = APPROVED, history entry); missing-fields invoice: approval blocked, missing fields filled, saved, re-validated, change history shown; unrelated document rejected with a reason; OCR scan shows OCR method/time; confidence labelled uncalibrated |
+| Other pages | email history incl. normal email without attachment and operator-excluded emails (no subject shown); queue page with worker heartbeat and poll runs; no browser console errors |
+| Network | all six services listen on 127.0.0.1 only (`lsof`) |
+
+After the tests all test documents were purged: the portal starts empty for the
+Gmail acceptance test.
+
+## Known limitations (Phases 5-6)
+- Single local reviewer account from `.env`, one role; no SSO, no per-user audit
+  identity beyond the username. Production: OIDC SSO + RBAC.
+- Gmail is polled with a new IMAP login every 30 s (~2,880 logins/day). Fine for a
+  test label; production would use IDLE or the client's mail infrastructure.
+- A non-retryable Gmail error (bad App Password, missing label) PAUSES polling until
+  "Resume polling" is pressed (prevents account lock-out); not exercised live.
+- Interrupted processing is recovered after the BullMQ lock expires (~60 s) or by
+  the stale-PROCESSING sweep (120 s).
+- Exactly-once is NOT claimed: delivery is at-least-once; the atomic claim, unique
+  constraints and reuse of stored text make re-delivery harmless (observed above).
+- The PDF preview uses the browser's built-in viewer on the original file; PDFs
+  are not sanitised. Sessions are local-only.
+- Laptop sleep (lid closed) stops everything; `caffeinate -i` only prevents idle sleep.
+- The prompt changed (v3, HMAC nonce); the Phase 4 accuracy numbers were measured with v2.

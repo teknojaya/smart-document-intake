@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from "vitest";
-import { backoffMs, releaseLease, tryAcquireLease } from "../../src/lib/lease";
+import { backoffMs, releaseLease, tryAcquireLease, withRenewedLease } from "../../src/lib/lease";
 import { disconnectPrisma, getPrisma } from "../../src/lib/prisma";
 import { ImapAuthError, ImapConnectionError, MailboxUnavailableError, isRetryableImapError } from "../../src/modules/ingestion";
 
@@ -11,6 +11,23 @@ afterAll(async () => {
 });
 
 describe("JobLease (PostgreSQL)", () => {
+  it("renewed lease outlives its TTL while work runs, and is released afterwards", async () => {
+    const name = `test:renew-${Date.now()}`;
+    const result = await withRenewedLease(prisma, name, 1500, async () => {
+      await new Promise((r) => setTimeout(r, 3200)); // > 2x TTL
+      expect(await tryAcquireLease(prisma, name, 1500)).toBeUndefined(); // still held thanks to renewal
+      return "done";
+    });
+    expect(result).toBe("done");
+    expect(await tryAcquireLease(prisma, name, 1500)).toBeDefined(); // released
+  });
+  it("a crashed holder (no renewal) blocks others only until the short TTL expires", async () => {
+    const name = `test:crash-${Date.now()}`;
+    expect(await tryAcquireLease(prisma, name, 1000)).toBeDefined(); // holder "dies" without releasing
+    expect(await tryAcquireLease(prisma, name, 1000)).toBeUndefined();
+    await new Promise((r) => setTimeout(r, 1100));
+    expect(await tryAcquireLease(prisma, name, 1000)).toBeDefined();
+  });
   it("first caller can acquire a brand-new lease", async () => {
     const name = `test:new:${Date.now()}`;
     expect(await tryAcquireLease(prisma, name, 10_000)).toBeTypeOf("string");

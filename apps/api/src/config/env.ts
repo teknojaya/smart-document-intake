@@ -76,6 +76,21 @@ const EnvSchema = z.object({
   DATABASE_URL: z.string().url(),
   REDIS_URL: z.string().default("redis://127.0.0.1:56379"),
   API_PORT: z.coerce.number().int().default(4100),
+  API_HOST: z.string().default("127.0.0.1"),
+
+  // Phase 5: queue and workers
+  WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(16).default(1),
+  JOB_ATTEMPTS: z.coerce.number().int().min(1).max(10).default(4),
+  JOB_BACKOFF_MS: z.coerce.number().int().min(1000).default(15000),
+  RECOVERY_INTERVAL_SECONDS: z.coerce.number().int().min(10).default(60),
+  STALE_PROCESSING_SECONDS: z.coerce.number().int().min(30).default(120),
+  POLLING_ENABLED: z.enum(["true", "false"]).default("true").transform((v) => v === "true"),
+
+  // Phase 6: review portal (single local reviewer account; secrets never logged)
+  PORTAL_USER: z.string().default("reviewer"),
+  PORTAL_PASSWORD: z.string().default(""),
+  SESSION_SECRET: z.string().default(""),
+  SESSION_HOURS: z.coerce.number().int().min(1).max(72).default(12),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace"]).default("info"),
 });
 
@@ -137,6 +152,16 @@ export function loadConfig() {
     databaseUrl: e.DATABASE_URL,
     redisUrl: e.REDIS_URL,
     apiPort: e.API_PORT,
+    apiHost: e.API_HOST,
+    queue: {
+      concurrency: e.WORKER_CONCURRENCY,
+      attempts: e.JOB_ATTEMPTS,
+      backoffMs: e.JOB_BACKOFF_MS,
+      recoveryIntervalMs: e.RECOVERY_INTERVAL_SECONDS * 1000,
+      staleProcessingMs: e.STALE_PROCESSING_SECONDS * 1000,
+      pollingEnabled: e.POLLING_ENABLED,
+    },
+    portal: { user: e.PORTAL_USER, password: e.PORTAL_PASSWORD, sessionSecret: e.SESSION_SECRET, sessionHours: e.SESSION_HOURS },
     logLevel: e.LOG_LEVEL,
   };
 }

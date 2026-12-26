@@ -20,6 +20,13 @@ apps/api/                 API, pipeline and workers (modular monolith, TypeScrip
   src/modules/ai/         LlmProvider: Ollama (local) / OpenAI-compatible (vLLM) (Phase 3)
   src/modules/extraction/ Schemas, prompts, grounding, rules, decisions (Phase 4)
   src/modules/pipeline/   One document end to end (Phase 4)
+  src/modules/queue/      BullMQ queue, recovery sweep, Gmail poll runner (Phase 5)
+  src/modules/review/     Review decisions + re-validation (Phase 6)
+  src/modules/auth/       Portal session (Phase 6)
+  src/worker.ts           Worker process: polling + processing + recovery (Phase 5)
+  src/server.ts           Review API, 127.0.0.1:4100 (Phase 6)
+apps/web/                 Next.js review portal, 127.0.0.1:3100 (Phase 6)
+scripts/                  start.sh / stop.sh / setup-portal-secrets.sh
   scripts/                CLI entry points (check, ingest, report)
   test/                   Unit tests
 services/ocr/             PaddleOCR sidecar (Python 3.12 venv, 127.0.0.1:8868)
@@ -38,7 +45,7 @@ storage/attachments/      Stored documents (git-ignored)
 | API        | 4100  |
 | OCR sidecar (PaddleOCR) | 8868 |
 | Ollama | 11534 |
-| Web portal | 3100 (Phase 6) |
+| Web portal | 3100 |
 | Mock logistics system | 4200 (Phase 7) |
 
 ## Setup
@@ -55,6 +62,22 @@ pnpm api ingest:report            # what is in the database
 pnpm api ingest:once --rescan     # re-examine everything: proves idempotency
 ```
 
+## Run the whole application (Phases 5-6)
+
+```bash
+./scripts/setup-portal-secrets.sh   # once: generates PORTAL_PASSWORD etc. into .env (never printed)
+./scripts/start.sh                  # Docker, Ollama, OCR, API, worker, portal; all on 127.0.0.1
+open http://127.0.0.1:3100          # user "reviewer"; password: grep '^PORTAL_PASSWORD=' .env
+./scripts/stop.sh                   # stop portal, API, worker (add --all for OCR, Ollama, containers)
+```
+
+Logs are in `.runtime/*.log`. The worker polls Gmail every 30 s and processes new
+attachments automatically; no manual command is needed. Test emails must carry
+`SDI-TEST` in the subject and have the `SmartDocumentIntake` label.
+
+Operator tools: `pnpm api purge:test-docs [--apply]` (remove local test uploads),
+`pnpm api exec tsx scripts/admin/exclude-email.ts --uid N --reason "..." [--apply]`.
+
 ## Phases 2-4: local OCR and LLM
 
 ```bash
@@ -70,7 +93,7 @@ OLLAMA_HOST=127.0.0.1:11534 ollama pull qwen2.5:7b
 # Dataset, pipeline, measurements
 pnpm api exec tsx scripts/dataset/generate-synthetic.ts && services/ocr/.venv/bin/python -I services/ocr/make_scans.py .
 pnpm api exec tsx scripts/register-local.ts datasets/synthetic/docs/*   # manual-upload test path
-pnpm api exec tsx scripts/process-pending.ts                            # text -> AI -> validation -> DB
+pnpm api exec tsx scripts/process-pending.ts                            # without the worker: text -> AI -> validation -> DB
 pnpm api exec tsx scripts/bench/text-extraction.ts --runs 2
 pnpm api exec tsx scripts/bench/llm-latency.ts
 pnpm api exec tsx scripts/bench/eval-extraction.ts --modes two-step,combined

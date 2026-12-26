@@ -65,16 +65,38 @@ describe("DocumentPipeline idempotency (PostgreSQL)", () => {
     await p.process(id);
     expect((await p.process(id)).status).toBe("SKIPPED");
   });
-  it("AI unavailable: back to RECEIVED with a reason; retry reuses the stored text", async () => {
+  it("AI unavailable: back to QUEUED with a reason; retry reuses the stored text", async () => {
     const id = await newDoc();
     const textCalls = { calls: 0 };
     const first = await new DocumentPipeline(prisma, storage, fakeText(textCalls), fakeAnalysis("down")).process(id);
-    expect(first).toMatchObject({ status: "RECEIVED", retryable: true });
+    expect(first).toMatchObject({ status: "QUEUED", retryable: true });
     expect((await prisma.document.findUniqueOrThrow({ where: { id } })).lastError).toMatch(/LlmUnavailableError/);
     const second = await new DocumentPipeline(prisma, storage, fakeText(textCalls), fakeAnalysis("ok")).process(id);
     expect(second.status).toBe("NEEDS_REVIEW");
     expect(second.textMs?.reused).toBe(true);
     expect(textCalls.calls).toBe(1); // OCR/text extraction not repeated
+  });
+  it("retryable error on the FINAL queue attempt -> FAILED (bounded retries)", async () => {
+    const id = await newDoc();
+    const r = await new DocumentPipeline(prisma, storage, fakeText({ calls: 0 }), fakeAnalysis("down")).process(id, { finalAttempt: true });
+    expect(r).toMatchObject({ status: "FAILED", retryable: false });
+    expect((await prisma.document.findUniqueOrThrow({ where: { id } })).lastError).toMatch(/Gave up after retries/);
+  });
+  it("interrupted document stuck in PROCESSING: only a re-delivered (stalled) job may re-claim it", async () => {
+    const id = await newDoc();
+    await prisma.document.update({ where: { id }, data: { status: "PROCESSING", processingStartedAt: new Date(Date.now() - 600_000) } });
+    const p = new DocumentPipeline(prisma, storage, fakeText({ calls: 0 }), fakeAnalysis("ok"));
+    expect((await p.process(id)).status).toBe("SKIPPED");
+    expect((await p.process(id, { reclaimInterrupted: true })).status).toBe("NEEDS_REVIEW");
+    expect((await prisma.document.findUniqueOrThrow({ where: { id } })).attempts).toBe(1);
+  });
+  it("records queue wait time from queuedAt", async () => {
+    const id = await newDoc();
+    await prisma.document.update({ where: { id }, data: { status: "QUEUED", queuedAt: new Date(Date.now() - 5000) } });
+    await new DocumentPipeline(prisma, storage, fakeText({ calls: 0 }), fakeAnalysis("ok")).process(id);
+    const d = await prisma.document.findUniqueOrThrow({ where: { id } });
+    expect(d.queueWaitMs).toBeGreaterThanOrEqual(5000);
+    expect(d.processingMs).toBeGreaterThan(0);
   });
   it("non-retryable error (e.g. encrypted PDF) -> FAILED with sanitised reason", async () => {
     const id = await newDoc();

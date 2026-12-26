@@ -118,3 +118,23 @@
   progress on errors. A resumable downloader + SHA-256 verification against the
   registry digest solved it. Production: pre-stage verified model artefacts inside
   the private network rather than pulling from the internet at deploy time.
+
+## Phases 5-6 (2026-12-06)
+- **Recovery code needs to be tested by actually killing things.** My first
+  "kill -9 the worker" test killed only the `tsx` launcher; its child kept running
+  and finished the job, so the test proved nothing (and two workers ran at once,
+  safely, thanks to the atomic claim). Launching `node --import tsx` directly made
+  the PID the real process; the real crash test then showed stalled-job
+  re-delivery, text reuse and exactly one result.
+- **Safe defaults can still be wrong defaults.** A poll lease as long as the worst-
+  case poll prevented overlap but blocked polling for 20 minutes after a crash. A
+  short lease with renewal is both safe and quick to recover.
+- **The laptop is part of the system.** It went to sleep on battery during a test;
+  everything froze for 5.5 minutes and every time-based lock expired on wake. For a
+  demo: plug in power and keep `caffeinate` running.
+- **Read the framework's own docs for new major versions.** Next.js 16 ships its
+  docs in `node_modules/next/dist/docs`; the APIs I used (rewrites, `useParams`)
+  were checked there rather than assumed. Next.js telemetry is disabled because the
+  project must not send data out.
+- **Browser tests catch what API tests do not:** the dashboard called a poll that
+  was simply *still running* an "error". Fixed by showing the last finished poll.

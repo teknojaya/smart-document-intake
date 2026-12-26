@@ -7,6 +7,7 @@ import type { Classification, DocumentType, ExtractedFields, SupportedType } fro
 import { ClassificationSchema, CombinedSchema, FIELD_SCHEMAS, isSupported } from "./schemas";
 import type { ValidationIssue } from "./validation";
 import { businessRuleIssues, groundingIssues } from "./validation";
+import { logisticsSignals } from "./signals";
 
 export type AnalysisMode = "two-step" | "combined";
 
@@ -16,6 +17,8 @@ export interface AnalysisInput {
   textMethod: string;
   ocrConfidence?: number;
   textWarnings: string[];
+  /** Reviewer override: skip classification and extract as this type. */
+  forcedType?: SupportedType;
 }
 
 export interface AnalysisResult {
@@ -29,7 +32,7 @@ export interface AnalysisResult {
   /** Human-readable reasons this document needs a person to look at it. */
   reviewReasons: string[];
   injection: { suspected: boolean; patterns: string[]; flaggedByModel: boolean };
-  /** OTHER (clear non-logistics document) -> UNSUPPORTED; everything else goes to review. */
+  /** OTHER with no logistics signal -> UNSUPPORTED; everything else goes to review. */
   outcome: "NEEDS_REVIEW" | "UNSUPPORTED";
   /** Would pass all automatic checks (input to a future straight-through-processing policy). */
   straightThroughEligible: boolean;
@@ -72,7 +75,8 @@ export class AnalysisService {
 
     const doc = wrapDocument(input.text, input.textMethod === "DIGITAL" ? "PDF text extraction" : "OCR");
     try {
-      if (mode === "combined") await this.combined(r, doc);
+      if (input.forcedType) await this.extractOnly(r, doc, input.forcedType);
+      else if (mode === "combined") await this.combined(r, doc);
       else await this.twoStep(r, doc);
     } catch (err) {
       if (!(err instanceof LlmInvalidOutputError)) throw err; // unavailable/timeout: retry later
@@ -83,6 +87,16 @@ export class AnalysisService {
       r.issues = [...businessRuleIssues(r.documentType, r.fields), ...groundingIssues(r.documentType, r.fields, input.text)];
     }
     return this.finish(r, input, started);
+  }
+
+  /** Reviewer reclassified the document: no classification call, extract as the given type. */
+  private async extractOnly(r: AnalysisResult, doc: string, t: SupportedType) {
+    r.documentType = t;
+    r.reviewReasons.push(`Document type set to ${t} by a reviewer.`);
+    const e = await this.llm.generateStructured({ task: `extract:${t}`, system: extractSystem(t), user: doc, schema: FIELD_SCHEMAS[t] as never, schemaName: t.toLowerCase(), maxOutputTokens: 2000 });
+    r.calls.push({ task: `extract:${t}`, latencyMs: e.latencyMs, attempts: e.attempts, usage: e.usage });
+    r.timings.extractMs = e.latencyMs;
+    r.fields = e.data as ExtractedFields;
   }
 
   private async twoStep(r: AnalysisResult, doc: string) {
@@ -129,9 +143,13 @@ export class AnalysisService {
     const warnings = r.issues.filter((i) => i.severity === "warning");
     if (warnings.length) r.reviewReasons.push(`${warnings.length} warning(s): ${warnings.map((i) => i.message).join("; ")}`);
 
-    // A clearly unrelated document is UNSUPPORTED (visible, but no review work).
-    // A low-confidence OTHER still goes to a person: it might be a logistics document.
-    r.outcome = r.documentType === "OTHER" && r.classification?.confidence !== "low" && !r.injection.suspected ? "UNSUPPORTED" : "NEEDS_REVIEW";
+    // UNSUPPORTED (visible in the portal, a reviewer can reclassify it) only when the
+    // model says OTHER, did not call it low confidence, nothing suspicious, AND no
+    // deterministic logistics signal is in the text. Model confidence is uncalibrated,
+    // so it can only send documents TO review, never away from it on its own.
+    const signals = r.documentType === "OTHER" ? logisticsSignals(input.text) : [];
+    if (signals.length) r.reviewReasons.push(`Classified OTHER but the text has logistics signals (${signals.join(", ")}); confirm the type.`);
+    r.outcome = r.documentType === "OTHER" && r.classification?.confidence !== "low" && !r.injection.suspected && signals.length === 0 ? "UNSUPPORTED" : "NEEDS_REVIEW";
 
     const ocrOk = input.textMethod === "DIGITAL" || (input.ocrConfidence ?? 0) >= this.opts.minOcrConfidence;
     r.straightThroughEligible =

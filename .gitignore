@@ -6,7 +6,8 @@
 *.key
 
 # Stored documents (may contain real data) and runtime output
-storage/
+/storage/
+/apps/api/storage/
 benchmarks/results/raw/
 
 # Dependencies / build
